@@ -1,23 +1,14 @@
-# luxury-watch
+# LUXURY WATCH
 
-An ultra-premium luxury watch brand portfolio built with **React** and **Vite**.
+An ultra-premium luxury watch brand portfolio built with React and Vite.
 
-## Features
-- **Home** — Full-screen cinematic hero, Maison metrics strip, signature icons preview, atelier story split, editorial quote, and private salon CTA.
-- **Watch Collection** — 6 bespoke timepieces with category filtering (*Classic Gold*, *Silver Chronograph*, *Black Edition*, *Rose Gold Collection*, *Royal Blue Edition*, *Premium Automatic Watch*).
-- **Brand Heritage** — Atelier narrative, four pillars of mastery, heritage timeline (`1894`–`2026`), and macro editorial photography.
-- **Watch Details** — Multi-view gallery with zoom lightbox, quick model switcher, technical specifications dossier, material & movement breakdown, and previous/next timepiece navigation.
-- **Contact & Concierge** — Validated private inquiry form with confirmation reference, Geneva salon contact details, social links, and black-and-gold footer with newsletter validation.
+## Highlights
+- **Palette:** Deep Black (`#080808`), Charcoal Black (`#171717`), Champagne Gold (`#C6A15B`), Light Gold (`#E8D9B5`), White (`#FFFFFF`), Soft Grey (`#A6A6A6`)
+- **Typography:** Playfair Display, Cormorant Garamond, Montserrat, and Inter
+- **Pages:** Home, Watch Collection (6 models with category filters), Brand Heritage, Watch Details (multi-view gallery, zoom lightbox, full specifications), and Private Concierge Contact (with form validation)
+- **Responsive:** Desktop, tablet, and mobile layouts with smooth reveal animations
 
-## Colour Palette
-- Primary Background: `#080808` (Deep Black)
-- Secondary Background: `#171717` (Charcoal Black)
-- Primary Accent: `#C6A15B` (Champagne Gold)
-- Secondary Accent: `#E8D9B5` (Light Gold)
-- Main Text: `#FFFFFF` (White)
-- Secondary Text: `#A6A6A6` (Soft Grey)
-
-## Running Locally
+## Local Development
 ```bash
 npm install
 npm run dev
@@ -26,4 +17,5 @@ npm run dev
 ## Production Build
 ```bash
 npm run build
+npm run preview
 ```
