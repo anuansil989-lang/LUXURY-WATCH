@@ -1,118 +1,115 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { LuxuryWatchEmblem } from './Icons';
+import { BrandMark } from './BrandMark';
 
 const NAV_ITEMS = [
-  { key: 'home', label: 'Home' },
-  { key: 'collection', label: 'Collection' },
-  { key: 'about', label: 'Heritage' },
-  { key: 'details', label: 'Details' },
-  { key: 'contact', label: 'Contact' },
+  { id: 'home', label: 'Home', num: '01' },
+  { id: 'collections', label: 'Collections', num: '02' },
+  { id: 'story', label: 'Our Story', num: '03' },
+  { id: 'craftsmanship', label: 'Craftsmanship', num: '04' },
+  { id: 'contact', label: 'Contact', num: '05' },
 ];
 
-export function Navbar({ activePage, onNavigate }) {
+export function Navbar({ activeSection, onNavigate }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 36);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
+    if (menuOpen) {
+      document.body.classList.add('modal-open');
+    } else {
+      document.body.classList.remove('modal-open');
+    }
+    return () => document.body.classList.remove('modal-open');
   }, [menuOpen]);
 
-  const handleSelect = (key) => {
+  const handleLink = (e, id) => {
+    e.preventDefault();
     setMenuOpen(false);
-    onNavigate(key);
+    onNavigate(id);
   };
 
   return (
     <>
-      <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
-        <div className="container navbar__inner">
-          <button
-            className="navbar__brand"
-            onClick={() => handleSelect('home')}
+      <header className={`nav-shell${scrolled ? ' is-scrolled' : ''}`}>
+        <nav className="nav-bar" aria-label="Primary Navigation">
+          <a
+            href="#home"
+            className="nav-logo"
+            onClick={(e) => handleLink(e, 'home')}
             aria-label="LUXURY WATCH Home"
           >
-            <LuxuryWatchEmblem size={36} />
-            <span className="navbar__brand-text">
-              <span className="navbar__brand-name">LUXURY WATCH</span>
-              <span className="navbar__brand-sub">Geneva · Est. 1894</span>
+            <BrandMark className="nav-logo__mark" />
+            <span className="nav-logo__text">LUXURY WATCH</span>
+          </a>
+
+          <ul className="nav-links">
+            {NAV_ITEMS.map((item, idx) => (
+              <li key={item.id} className="nav-links__item">
+                {idx > 0 && (
+                  <span className="nav-links__divider" aria-hidden="true" />
+                )}
+                <a
+                  href={`#${item.id}`}
+                  className={`nav-link${activeSection === item.id ? ' is-active' : ''}`}
+                  onClick={(e) => handleLink(e, item.id)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <span>{menuOpen ? 'Close' : 'Menu'}</span>
+            <span className="nav-toggle__lines" aria-hidden="true">
+              <span
+                style={{
+                  transform: menuOpen ? 'translateY(3.5px) rotate(45deg)' : 'none',
+                }}
+              />
+              <span
+                style={{
+                  transform: menuOpen ? 'translateY(-3.5px) rotate(-45deg)' : 'none',
+                }}
+              />
             </span>
           </button>
-
-          <nav aria-label="Primary navigation">
-            <ul className="navbar__links">
-              {NAV_ITEMS.map((item) => {
-                const isActive =
-                  activePage === item.key ||
-                  (item.key === 'details' && activePage === 'watch-detail');
-                return (
-                  <li key={item.key}>
-                    <button
-                      className={`navbar__link ${isActive ? 'navbar__link--active' : ''}`}
-                      onClick={() => handleSelect(item.key)}
-                    >
-                      {item.label}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <button
-            className="btn-outline-gold navbar__cta"
-            onClick={() => handleSelect('contact')}
-          >
-            Private Inquiry
-          </button>
-
-          <button
-            className="navbar__toggle"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
+        </nav>
       </header>
 
-      <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
-        <LuxuryWatchEmblem size={46} />
-        {NAV_ITEMS.map((item) => {
-          const isActive =
-            activePage === item.key ||
-            (item.key === 'details' && activePage === 'watch-detail');
-          return (
-            <button
-              key={item.key}
-              className={`mobile-menu__link ${isActive ? 'mobile-menu__link--active' : ''}`}
-              onClick={() => handleSelect(item.key)}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-        <button
-          className="btn-gold"
-          style={{ marginTop: 12 }}
-          onClick={() => handleSelect('contact')}
-        >
-          Book Private Viewing
-        </button>
-        <div className="mobile-menu__meta">
-          Rue du Rhône 42 · Geneva · Switzerland
-        </div>
+      <div
+        className={`mobile-menu${menuOpen ? ' is-open' : ''}`}
+        aria-hidden={!menuOpen}
+      >
+        <ul className="mobile-menu__list">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.id} className="mobile-menu__item">
+              <a
+                href={`#${item.id}`}
+                className={`mobile-menu__link${activeSection === item.id ? ' is-active' : ''}`}
+                onClick={(e) => handleLink(e, item.id)}
+                tabIndex={menuOpen ? 0 : -1}
+              >
+                <span>{item.label}</span>
+                <span className="mobile-menu__num">{item.num}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="mobile-menu__foot">Swiss-Inspired Precision</div>
       </div>
     </>
   );

@@ -1,111 +1,82 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { IntroCurtain } from './components/IntroCurtain';
+import { LuxuryCursor } from './components/LuxuryCursor';
 import { Navbar } from './components/Navbar';
-import { Footer } from './components/Footer';
-import { HomePage } from './pages/HomePage';
-import { CollectionPage } from './pages/CollectionPage';
-import { AboutPage } from './pages/AboutPage';
-import { WatchDetailPage } from './pages/WatchDetailPage';
-import { ContactPage } from './pages/ContactPage';
-import { WATCHES } from './data/watches';
+import { HeroSection } from './components/HeroSection';
+import { SignatureCollection } from './components/SignatureCollection';
+import { BrandStorySection } from './components/BrandStorySection';
+import { CraftsmanshipSection } from './components/CraftsmanshipSection';
+import { LegacyBanner } from './components/LegacyBanner';
+import { ContactFooter } from './components/ContactFooter';
+import { WatchMonograph } from './components/WatchMonograph';
+import { useActiveSection, useExhibitionMotion } from './hooks/useExhibition';
 
-function parseHash() {
-  const hash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!hash || hash === 'home') return { page: 'home', slug: WATCHES[0].slug };
-  if (hash === 'collection') return { page: 'collection', slug: WATCHES[0].slug };
-  if (hash === 'about' || hash === 'heritage') return { page: 'about', slug: WATCHES[0].slug };
-  if (hash === 'contact') return { page: 'contact', slug: WATCHES[0].slug };
-  if (hash.startsWith('watch/')) {
-    const slug = hash.slice(6);
-    const exists = WATCHES.some((w) => w.slug === slug);
-    return { page: 'watch-detail', slug: exists ? slug : WATCHES[0].slug };
-  }
-  if (hash === 'details') {
-    return { page: 'watch-detail', slug: WATCHES[0].slug };
-  }
-  return { page: 'home', slug: WATCHES[0].slug };
-}
+const SECTION_IDS = ['home', 'collections', 'story', 'craftsmanship', 'contact'];
 
 export function App() {
-  const initial = parseHash();
-  const [activePage, setActivePage] = useState(initial.page);
-  const [selectedSlug, setSelectedSlug] = useState(initial.slug);
-  const [prefilledWatch, setPrefilledWatch] = useState('');
+  const [heroReady, setHeroReady] = useState(false);
+  const [selectedWatch, setSelectedWatch] = useState(null);
+  const [inquiryInterest, setInquiryInterest] = useState('');
 
-  useEffect(() => {
-    const onHashChange = () => {
-      const next = parseHash();
-      setActivePage(next.page);
-      setSelectedSlug(next.slug);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+  useExhibitionMotion();
+  const activeSection = useActiveSection(SECTION_IDS);
+
+  const handleIntroComplete = useCallback(() => {
+    setHeroReady(true);
   }, []);
 
-  useEffect(() => {
-    const titles = {
-      home: 'LUXURY WATCH — Timeless Elegance. Unmatched Precision.',
-      collection: 'Watch Collection — LUXURY WATCH',
-      about: 'Brand Heritage — LUXURY WATCH',
-      'watch-detail': `${WATCHES.find((w) => w.slug === selectedSlug)?.modelTitle || 'Watch Details'} — LUXURY WATCH`,
-      contact: 'Private Concierge — LUXURY WATCH',
-    };
-    document.title = titles[activePage] || titles.home;
-  }, [activePage, selectedSlug]);
-
-  const navigate = (pageKey) => {
-    if (pageKey === 'details') {
-      window.location.hash = `/watch/${selectedSlug}`;
-    } else if (pageKey === 'home') {
-      window.location.hash = '/';
-    } else {
-      window.location.hash = `/${pageKey}`;
+  const scrollToSection = useCallback((sectionId) => {
+    if (sectionId === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
-    setActivePage(pageKey === 'details' ? 'watch-detail' : pageKey);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
 
-  const exploreWatch = (slug) => {
-    setSelectedSlug(slug);
-    window.location.hash = `/watch/${slug}`;
-    setActivePage('watch-detail');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleInquire = (modelTitle) => {
-    setPrefilledWatch(modelTitle);
-    window.location.hash = '/contact';
-    setActivePage('contact');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleInquireFromMonograph = useCallback(
+    (watchName) => {
+      setSelectedWatch(null);
+      setInquiryInterest(watchName);
+      window.setTimeout(() => {
+        scrollToSection('contact');
+      }, 120);
+    },
+    [scrollToSection]
+  );
 
   return (
-    <div id="top" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <Navbar activePage={activePage} onNavigate={navigate} />
+    <>
+      <div className="film-grain" aria-hidden="true" />
+      <div className="scroll-progress" aria-hidden="true">
+        <div className="scroll-progress__bar" />
+      </div>
 
-      <main style={{ flex: 1 }}>
-        {activePage === 'home' && (
-          <HomePage onNavigate={navigate} onExploreWatch={exploreWatch} />
-        )}
-        {activePage === 'collection' && (
-          <CollectionPage onExploreWatch={exploreWatch} onNavigate={navigate} />
-        )}
-        {activePage === 'about' && <AboutPage onNavigate={navigate} />}
-        {activePage === 'watch-detail' && (
-          <WatchDetailPage
-            watchSlug={selectedSlug}
-            onSelectWatch={exploreWatch}
-            onNavigate={navigate}
-            onInquire={handleInquire}
-          />
-        )}
-        {activePage === 'contact' && (
-          <ContactPage prefilledWatch={prefilledWatch} />
-        )}
+      <IntroCurtain onComplete={handleIntroComplete} />
+      <LuxuryCursor />
+      <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
+
+      <main>
+        <HeroSection isReady={heroReady} onNavigate={scrollToSection} />
+        <SignatureCollection onSelectWatch={setSelectedWatch} />
+        <BrandStorySection />
+        <CraftsmanshipSection />
+        <LegacyBanner onExploreMore={() => scrollToSection('contact')} />
+        <ContactFooter
+          preselectedInterest={inquiryInterest}
+          onNavigate={scrollToSection}
+        />
       </main>
 
-      <Footer onNavigate={navigate} />
-    </div>
+      <WatchMonograph
+        watch={selectedWatch}
+        onClose={() => setSelectedWatch(null)}
+        onSelectWatch={setSelectedWatch}
+        onInquire={handleInquireFromMonograph}
+      />
+    </>
   );
 }
 
